@@ -1,0 +1,220 @@
+{
+const D = window.CONTENT; // your words, photos and song, from content.js
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const views = ['home','shelf','tree','song','letter','wishes','date'];
+const gifts = ['tree','song','letter','wishes'];
+const seen = new Set(); // the gifts already opened, remembered after a refresh
+try{ JSON.parse(localStorage.getItem('opened')||'[]').forEach(v=>gifts.includes(v)&&seen.add(v)) }catch(e){}
+
+/* ---------- small drawings made by code ---------- */
+$('flakes').innerHTML = Array.from({length:26},(_,i)=>`<circle class="fl" style="animation-delay:-${i*.7%5}s" cx="${50+i*97%300}" cy="${50+i*61%200}" r="${2+i%3}"/>`).join('');
+const star = 'M0-24 7-8 24-7 11 5 15 22 0 13-15 22-11 5-24-7-7-8Z', hues = ['#ffe08f','#ff9a76','#fff4f1','#ec6a86','#8cc9b3','#ffc0b0'];
+let bulbs='';
+for(let i=0;i<44;i++){const t=Math.sqrt((i+1)/45), u=((i*.618)%1)*2-1, x=378+u*(25+275*t), y=150+t*690; // small lights that twinkle over the tree
+  bulbs+=`<g class="bulb" style="animation-delay:-${i%7*.6}s"><circle cx="${x}" cy="${y}" r="13" fill="#ffbe5c" opacity=".4"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff3cf"/></g>`}
+$('bulbs').innerHTML = bulbs;
+
+/* painted sample pictures, shown until a real photo is added */
+const samples = ["images/sample-1.webp", "images/sample-2.webp", "images/sample-3.webp", "images/sample-4.webp", "images/sample-5.webp", "images/sample-6.webp"], drawing = i => samples[i%samples.length];
+
+/* ---------- moving between views ---------- */
+function show(){
+  let v = location.hash.slice(1); if(!views.includes(v)) v='home';
+  views.forEach(n=>$(n).hidden = n!==v);
+  document.body.classList.toggle('inside', v!=='home');
+  $('back').hidden = v==='home'||v==='shelf';
+  if(v!=='song'){ stop(); songScreen() }
+  if(v!=='letter') sealLetter();
+  if(v==='wishes') fitWishes();
+  if(v==='date') openGlobe();
+  if(v==='home') $('parcel').classList.remove('open');
+  if(gifts.includes(v)){ seen.add(v); try{ localStorage.setItem('opened',JSON.stringify([...seen])) }catch(e){} }
+  document.querySelectorAll('.shelf button').forEach(b=>b.classList.toggle('seen',seen.has(b.dataset.go)));
+  const left = 4-seen.size;
+  $('last').disabled = left>0;
+  $('last').lastElementChild.textContent = left ? `Open all the gifts first: ${seen.size} of 4` : 'One last question';
+  scrollTo(0,0);
+}
+const go = v => { location.hash = v };
+addEventListener('hashchange', show);
+addEventListener('keydown',e=>{ if($('tree').hidden)return; if(e.key==='ArrowRight')photo(at+1); if(e.key==='ArrowLeft')photo(at-1) });
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('back').onclick = ()=>go('shelf');
+$('parcel').onclick = e => { $('parcel').classList.add('open'); const r=$('parcel').getBoundingClientRect(); burst(r.x+r.width/2,r.y+r.height*.42,60); setTimeout(()=>go('shelf'), calm?0:1300) };
+
+/* ---------- photos ---------- */
+let at=0;
+const spots=[[50,28],[36,46],[65,48],[25,69],[73,71],[49,65]];
+function photo(i){
+  const n=D.photos.length; at=(i+n)%n; const p=D.photos[at];
+  $('pic').src=p.src||drawing(at); $('pic').alt=p.caption; $('cap').textContent=p.caption; $('sample').hidden=!!p.src;
+  document.querySelectorAll('.orn').forEach((o,k)=>o.setAttribute('aria-pressed',k===at));
+  const m=(at+1)%n; $('after').firstElementChild.style.backgroundImage=`url("${D.photos[m].src||drawing(m)}")`; // the polaroid behind shows the next photo
+  $('pic').style.animation='none'; $('pic').offsetWidth; $('pic').style.animation='';
+}
+$('prev').onclick=()=>photo(at-1); $('next').onclick=$('after').onclick=()=>photo(at+1);
+
+/* ---------- song: your own file, or a music box playing a carol from 1818 ---------- */
+const hz={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99,A:880,B:987.77,c:1046.5,d:1174.66,e:1318.51,f:1396.91};
+const tune='G3 A1 G2 E6 G3 A1 G2 E6 d4 d2 B6 c4 c2 G6 A4 A2 c3 B1 A2 G3 A1 G2 E6 A4 A2 c3 B1 A2 G3 A1 G2 E6 d4 d2 f3 d1 B2 c6 e6 c2 G2 E2 G3 F1 D2 C12'.split(' ');
+const chords={C:[261.63,329.63,392],G:[196,293.66,392],F:[174.61,261.63,349.23]}, bars='CCCCGGCCFFCCFFCCGGCCCGCC', U=.3, LEN=24*6*U;
+let ac=null, audio=null, timer=0;
+function ping(f,t,v){ [[1,v],[3,v*.18]].forEach(([m,g])=>{const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f*m;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.008);a.gain.exponentialRampToValueAtTime(.0004,t+1.7/m);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+1.8)}) }
+function box(){
+  ac=new (window.AudioContext||window.webkitAudioContext)(); let t=.15;
+  tune.forEach(n=>{ping(hz[n[0]],t,.22);t+=+n.slice(1)*U});
+  [...bars].forEach((b,i)=>chords[b].forEach((f,k)=>ping(f,.15+(i*6+k*2)*U,.07)));
+}
+function playing(on){ $('song').classList.toggle('playing',on); $('play').textContent=on?'Pause':'Play' }
+function stop(){ clearInterval(timer); if(ac){ac.close();ac=null} if(audio){audio.pause();audio=null} playing(false); $('prog').style.width=0 }
+function tick(){ clearInterval(timer); timer=setInterval(()=>{
+  const p = audio ? audio.currentTime/(audio.duration||1) : ac ? ac.currentTime/(LEN+1.5) : 0;
+  $('prog').style.width=Math.min(100,p*100)+'%'; if(p>=1) stop() },200) }
+$('play').onclick=async()=>{
+  if(videoId(D.songLink)) return $('watch').click(); // a YouTube song plays on the screen above
+  const on=$('song').classList.contains('playing');
+  if(on){ audio?audio.pause():ac.suspend(); clearInterval(timer); return playing(false) }
+  try{ if(D.songFile){ audio=audio||new Audio(D.songFile); await audio.play() } else { if(ac) await ac.resume(); else box() } playing(true); tick() }
+  catch(e){ stop(); $('play').textContent='Tap to try again' }
+};
+
+/* ---------- a song from YouTube, shown on the television ---------- */
+const videoId = u => (String(u).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/)||[])[1]||'';
+// YouTube only plays inside pages that are on the web. Opened as a plain file it cannot, so the screen says to use "Open my gift.bat".
+const canEmbed = /^https?:$/.test(location.protocol);
+// Opened as a plain file while "Open my gift.bat" is running: move to the address where the video can play.
+const launcher='http://localhost:8421/';
+function toLauncher(){ if(location.protocol!=='file:')return; const probe=new Image(); probe.onload=()=>location.replace(launcher+location.hash); probe.src=launcher+'images/gift.png?'+Date.now() }
+addEventListener('focus',toLauncher); toLauncher();
+function songScreen(){
+  const id=videoId(D.songLink), web=!id&&/^https?:\/\//.test(D.songLink); // a YouTube song never leaves this page
+  $('screen').querySelector('iframe')?.remove(); $('watch').hidden=false; $('screen').querySelector('p')?.remove();
+  $('screen').style.backgroundImage=(id?`url("https://i.ytimg.com/vi/${id}/hqdefault.jpg"),`:'')+`url("${drawing(2)}")`;
+  if(id){ const big=new Image(); big.onload=()=>{ if(big.width>200&&videoId(D.songLink)===id) $('screen').style.backgroundImage=`url("${big.src}")` }; big.src=`https://i.ytimg.com/vi/${id}/maxresdefault.jpg` } // sharper cover when there is one
+  $('screen').querySelector('svg').style.display=id?'none':'';
+  $('label').style.backgroundImage=`url("${D.photos[0].src||drawing(0)}")`;
+  $('play').hidden=false; $('bar').hidden=!!id;
+  $('link').hidden=!web; if(web){ $('link').href=D.songLink }
+  $('watch').setAttribute('aria-label',id?'Play the video':'Play or pause the song');
+}
+$('watch').onclick=e=>{
+  const id=videoId(D.songLink);
+  if(!id){ e.preventDefault(); return $('play').click() }
+  e.preventDefault();
+  if(!canEmbed){ const p=document.createElement('p'); p.setAttribute('role','status'); p.textContent='To play the video, double-click “Open my gift.bat” in the gift folder, then come back to this page.'; toLauncher(); $('watch').hidden=$('play').hidden=true; $('screen').append(p); return }
+  const f=document.createElement('iframe');
+  f.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`; f.title=D.songName;
+  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy='strict-origin-when-cross-origin';
+  $('watch').hidden=$('play').hidden=true; $('screen').append(f); playing(true);
+};
+
+/* ---------- letter, wishes, question ---------- */
+let opening=0;
+function sealLetter(){ clearTimeout(opening); $('env').classList.remove('open'); $('letter').classList.remove('reading'); $('env').hidden=$('lt').hidden=false; $('paper').hidden=true }
+$('env').onclick=()=>{ // the seal cracks, the flap lifts, the letter slides out, then it can be read
+  if($('env').classList.contains('open')) return;
+  const r=$('env').getBoundingClientRect(); $('env').classList.add('open'); burst(r.x+r.width/2,r.y+r.height*.58,40);
+  opening=setTimeout(()=>{ $('env').hidden=$('lt').hidden=true; $('paper').hidden=false; $('letter').classList.add('reading'); scrollTo(0,0); $('paper').focus({preventScroll:true}) }, calm?0:2100);
+};
+const lans=[...document.querySelectorAll('.lan')]; let held=0;
+function fitWishes(){ // the largest lettering that keeps each wish inside its heart
+  if($('wishes').hidden) return;
+  lans.forEach(b=>{ if(b.hidden) return; const s=b.querySelector('span'), end=s.lastChild; let k=1.1;
+    do{ b.style.setProperty('--k',k); k-=.04 }while(k>.4 && end.offsetTop+end.offsetHeight>s.clientHeight*.72) });
+}
+addEventListener('resize',fitWishes); document.fonts.ready.then(fitWishes); document.fonts.addEventListener('loadingdone',fitWishes);
+function wishScreen(){
+  lans.forEach((b,i)=>{ const w=D.wishes[i]||''; b.hidden=!w; b.querySelector('span').replaceChildren(document.createElement('i'),document.createElement('i'),w,document.createElement('b')); });
+  fitWishes();
+  ['hug','hug2'].forEach((h,k)=>{ const p=(held+k)%D.photos.length; $(h).firstElementChild.style.backgroundImage=`url("${D.photos[p].src||drawing(p)}")` }); // one photo in each hand
+}
+lans.forEach(b=>b.onclick=()=>{
+  b.classList.toggle('lit'); const r=b.getBoundingClientRect(), up=lans.filter(x=>!x.hidden), n=up.filter(x=>x.classList.contains('lit')).length;
+  if(b.classList.contains('lit')) burst(r.x+r.width/2,r.y+r.height/2,18);
+  $('lit').textContent = n===up.length ? 'All lit. Every one of them is yours.' : n ? `${n} of ${up.length} lit` : 'Tap a heart to light it';
+  if(n===up.length) for(let i=0;i<3;i++) setTimeout(()=>burst(innerWidth*(.25+.25*i),innerHeight*.3,36),i*200);
+});
+$('hug').onclick=$('hug2').onclick=()=>{ held=(held+1)%D.photos.length; wishScreen() };
+$('ans').onclick=e=>{ if(!e.target.closest('button'))return; $('ans').hidden=true; $('plan').hidden=false; $('q').textContent='Then it is a date'; for(let i=0;i<4;i++)setTimeout(()=>burst(innerWidth*(.2+.2*i),innerHeight*.35,40),i*220) };
+
+/* ---------- put the words on the page ---------- */
+function fill(){
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=D[e.dataset.t]);
+  $('orns').replaceChildren(...D.photos.slice(0,spots.length).map((p,i)=>{const b=document.createElement('button');b.className='orn';b.style.left=spots[i][0]+'%';b.style.top=spots[i][1]+'%';b.style.backgroundImage=`url("${p.src||drawing(i)}")`;b.setAttribute('aria-label',p.caption);b.onclick=()=>photo(i);return b}));
+  $('camshot').setAttribute('href', D.photos[0].src||drawing(0)); // your first photo shows on the camera
+  songScreen(); wishScreen();
+  photo(0);
+}
+
+/* ---------- falling snow and sparks ---------- */
+const cv=$('snow'), g=cv.getContext('2d'); let sparks=[], W,H, storm=0; // storm goes from 0 to 1 when the snow globe is shaken
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+size(); addEventListener('resize',size);
+const flakes=Array.from({length:440},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,s:.0005+Math.random()*.0011,p:Math.random()*6}));
+function burst(x,y,n){ if(calm)return; for(let i=0;i<n;i++){const a=Math.random()*6.28,v=2+Math.random()*7;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,l:1,c:hues[i%6],r:3+Math.random()*4})} }
+const sp=new Path2D(star); let old=0;
+function frame(now){
+  const k=Math.min(3,(now-old)/16.7||1); old=now; g.clearRect(0,0,W,H); g.fillStyle='#fff'; g.globalAlpha=.8;
+  flakes.forEach((f,i)=>{if(i>=90+350*storm)return;f.y+=f.s*k*(1+storm*5);f.x=(f.x+storm*.004*k)%1;if(f.y>1.02){f.y=-.02;f.x=Math.random()}g.beginPath();g.arc(f.x*W+Math.sin(now/1400+f.p)*14,f.y*H,f.r,0,7);g.fill()});
+  sparks=sparks.filter(s=>s.l>0); sparks.forEach(s=>{s.x+=s.vx*k;s.y+=s.vy*k;s.vy+=.16*k;s.l-=.014*k;g.save();g.globalAlpha=Math.max(0,s.l);g.fillStyle=s.c;g.translate(s.x,s.y);g.rotate(s.l*6);g.scale(s.r/14,s.r/14);g.fill(sp);g.restore()});
+  if(!calm) requestAnimationFrame(frame);
+}
+
+/* ---------- the snow globe: drag it, tap it, or shake the phone ---------- */
+// Everything here is measured in the pixels of snow-glob.jpg. The glass is an oval; the snow lies near its bottom.
+const fc=$('flurry').getContext('2d'), glass={x:372,y:345,a:305,b:299}, grains=[];
+const globePic=new Image(); globePic.src='images/snow-glob.jpg'; // fetched early, so the globe is ready when the page opens
+let loop=0, last=0, lean=0, pull=null, wobble=0, wantPhone=true;
+for(let i=0;i<1700;i++){ const q=Math.sqrt(Math.random())*(Math.random()<.5?-1:1), x=372+q*215; grains.push({x,y:0,vx:0,vy:0,r:1+Math.random()**2*4.6,o:.55+Math.random()*.45,p:Math.random()*6.3,rest:true,floor:530+(1-q*q)*42*Math.random(),wait:Math.random()*900}) }
+grains.forEach(f=>f.y=f.floor);
+function shake(power,push=0){ // power 0 to 1, push is the sideways speed of the hand
+  if(calm) return ask();
+  storm=Math.min(1,storm+power);
+  grains.forEach(f=>{ if(f.rest&&Math.random()>power*1.6) return; f.rest=false; const a=Math.random()*6.28, v=Math.random()*15*(.35+power); f.vx+=Math.cos(a)*v-push*.25; f.vy+=Math.sin(a)*v*.7-Math.random()*17*(.3+power) });
+  if(storm>.55) ask();
+}
+let asking=0;
+function ask(){ if(asking||!$('ticket').hidden) return; asking=setTimeout(()=>{ asking=0; $('ticket').hidden=false; $('date').classList.add('asked'); $('hint').textContent='Shake it again' }, calm?0:2200) }
+function openGlobe(){ cancelAnimationFrame(loop); last=0; loop=requestAnimationFrame(flurry) }
+function flurry(now){
+  if($('date').hidden){ storm=0; return }
+  const k=last?Math.min(2.5,(now-last)/16.7):1; last=now;
+  storm=Math.max(0,storm-.0026*k);
+  fc.setTransform(1,0,0,1,0,0); fc.clearRect(0,0,640,690); if(!globePic.complete){ loop=requestAnimationFrame(flurry); return } fc.translate(-52,-30);
+  fc.save(); fc.beginPath(); fc.ellipse(glass.x,glass.y,glass.a,glass.b,0,0,7); fc.clip();
+  if(storm>.02){ fc.fillStyle='rgba(255,250,240,'+storm*.5+')'; fc.fillRect(50,30,645,545) }
+  fc.fillStyle='#fff';
+  grains.forEach((f,i)=>{
+    if(f.rest){ // a few flakes always drift down, the others wait for a shake
+      if(i<70&&!calm&&(f.wait-=k)<0){ f.wait=200+Math.random()*700; f.rest=false; f.x=180+Math.random()*390; f.y=85+Math.random()*40; f.vx=f.vy=0 }
+    }else{
+      const t=now/700+f.p;
+      f.vx+=(Math.sin(t+f.y/60)*(.05+storm*.42)+lean*.02)*k; f.vy+=(.035+f.r*.012+Math.cos(t*1.3+f.x/70)*storm*.34)*k;
+      const drag=Math.pow(.955,k); f.vx*=drag; f.vy*=drag; f.x+=f.vx*k; f.y+=f.vy*k;
+      const dx=(f.x-glass.x)/glass.a, dy=(f.y-glass.y)/glass.b, d=Math.hypot(dx,dy);
+      if(d>.985){ f.x=glass.x+dx/d*.98*glass.a; f.y=glass.y+dy/d*.98*glass.b; f.vx=-f.vx*.4-dx; f.vy=-f.vy*.4-dy }
+      if(f.y>f.floor){ f.y=f.floor; if(storm>.3){ f.vy=-Math.random()*9*storm } else { f.rest=true; f.vx=f.vy=0; f.x=Math.max(165,Math.min(580,f.x)) } }
+    }
+    fc.globalAlpha=f.rest?f.o*.5:f.o; fc.beginPath(); fc.arc(f.x,f.y,f.r,0,7); fc.fill();
+  });
+  fc.restore();
+  // the globe follows the hand, then swings back
+  if(wobble>0) wobble=Math.max(0,wobble-.018*k);
+  if(!pull) lean*=Math.pow(.82,k);
+  const w=Math.sin(now/38)*wobble*15; $('globe').style.transform='translateX('+(lean+w)+'px) rotate('+(lean*.16+w*.45)+'deg)';
+  if(!calm) loop=requestAnimationFrame(flurry);
+}
+$('globe').onpointerdown=e=>{ pull={x:e.clientX,at:e.clientX,far:0}; try{ $('globe').setPointerCapture(e.pointerId) }catch(_){} };
+$('globe').onpointermove=e=>{ if(!pull)return; const step=e.clientX-pull.at; pull.at=e.clientX; pull.far+=Math.abs(step); lean=Math.max(-70,Math.min(70,e.clientX-pull.x)); if(Math.abs(step)>3) shake(Math.min(.12,Math.abs(step)/260),step) };
+$('globe').onpointerup=$('globe').onpointercancel=()=>{ const far=pull?pull.far:0; pull=null; $('globe').dataset.dragged=far>12?'1':'' };
+$('globe').onclick=()=>{
+  if(wantPhone&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){ wantPhone=false; DeviceMotionEvent.requestPermission().catch(()=>{}) } // iPhones ask before a page may feel movement
+  if($('globe').dataset.dragged){ $('globe').dataset.dragged=''; return }
+  wobble=1; shake(.8);
+};
+let feel=null;
+addEventListener('devicemotion',e=>{ const a=e.accelerationIncludingGravity; if($('date').hidden||!a||a.x===null) return; if(feel){ const j=Math.abs(a.x-feel.x)+Math.abs(a.y-feel.y)+Math.abs(a.z-feel.z); if(j>14){ wobble=Math.max(wobble,.5); shake(Math.min(.3,j/90),(a.x-feel.x)*2) } } feel={x:a.x,y:a.y,z:a.z} });
+
+fill(); show(); requestAnimationFrame(frame);
+}
