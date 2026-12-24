@@ -45,6 +45,7 @@ function show(){
   $('last').lastElementChild.textContent = left ? `Open all the gifts first: ${seen.size} of 4` : 'One last question';
   slideTo(0); freshSnow(); scrollTo(0,0);
 }
+addEventListener('gesturestart',e=>e.preventDefault(),{passive:false}); // iPhones: no zoom with two fingers
 const go = v => { location.hash = v };
 addEventListener('hashchange', show);
 addEventListener('keydown',e=>{ if($('tree').hidden)return; if(e.key==='ArrowRight')photo(at+1); if(e.key==='ArrowLeft')photo(at-1) });
