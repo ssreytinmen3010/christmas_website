@@ -23,6 +23,13 @@ function show(){
   let v = location.hash.slice(1); if(!views.includes(v)) v='home';
   views.forEach(n=>$(n).hidden = n!==v);
   document.body.classList.toggle('inside', v!=='home');
+  document.body.classList.toggle('velvet', v==='tree'||v==='song'||v==='wishes'); // the photo tree, the song and the wishes share the first page's red velvet
+  document.body.classList.toggle('silky', v==='letter'); // white and red, for the letter
+  document.body.classList.toggle('shaking', v==='date'); // the village at night, behind the snow globe
+  document.body.classList.toggle('wishing', v==='wishes');
+  document.body.classList.toggle('singing', v==='song'); // the glass reindeer, beside the song
+  document.body.classList.toggle('hanging', v==='tree'); // flipped behind the photo tree
+  document.body.classList.toggle('picking', v==='shelf'); // this page has its own background
   $('back').hidden = v==='home'||v==='shelf';
   if(v!=='song'){ stop(); songScreen() }
   if(v!=='letter') sealLetter();
@@ -34,7 +41,7 @@ function show(){
   const left = 4-seen.size;
   $('last').disabled = left>0;
   $('last').lastElementChild.textContent = left ? `Open all the gifts first: ${seen.size} of 4` : 'One last question';
-  scrollTo(0,0);
+  freshSnow(); scrollTo(0,0);
 }
 const go = v => { location.hash = v };
 addEventListener('hashchange', show);
@@ -111,12 +118,23 @@ $('watch').onclick=e=>{
 
 /* ---------- letter, wishes, question ---------- */
 let opening=0;
-function sealLetter(){ clearTimeout(opening); $('env').classList.remove('open'); $('letter').classList.remove('reading'); $('env').hidden=$('lt').hidden=false; $('paper').hidden=true }
-$('env').onclick=()=>{ // the seal cracks, the flap lifts, the letter slides out, then it can be read
-  if($('env').classList.contains('open')) return;
-  const r=$('env').getBoundingClientRect(); $('env').classList.add('open'); burst(r.x+r.width/2,r.y+r.height*.58,40);
-  opening=setTimeout(()=>{ $('env').hidden=$('lt').hidden=true; $('paper').hidden=false; $('letter').classList.add('reading'); scrollTo(0,0); $('paper').focus({preventScroll:true}) }, calm?0:2100);
+function sealLetter(){ clearTimeout(opening); const e=$('env'); e.classList.remove('open','leave'); e.style.cssText=''; e.hidden=$('lt').hidden=false; $('paper').getAnimations().forEach(a=>a.cancel()); $('paper').hidden=true }
+$('env').onclick=()=>{ // the seal is pressed and stays whole, the flap swings open, the letter slides out, then it grows into the page
+  const e=$('env'); if(e.classList.contains('open')) return;
+  e.classList.add('open');
+  opening=setTimeout(readLetter, calm?0:2300);
 };
+function readLetter(){
+  const e=$('env'), paper=$('paper'), note=e.querySelector('.note').getBoundingClientRect(), r=e.getBoundingClientRect(), v=$('letter').getBoundingClientRect();
+  $('lt').hidden=true; paper.hidden=false;
+  if(calm) e.hidden=true;
+  else{
+    e.style.cssText=`left:${r.x-v.x}px;top:${r.y-v.y}px;width:${r.width}px`; e.classList.add('leave'); opening=setTimeout(()=>e.hidden=true,900);
+    scrollTo(0,0); const p=paper.getBoundingClientRect(), s=note.width/p.width;
+    paper.animate([{transform:`translate(${note.x-p.x}px,${note.y-p.y}px) scale(${s})`,clipPath:`inset(0 0 ${Math.max(0,p.height-note.height/s)}px 0)`},{transform:'none',clipPath:'inset(-70px)'}],{duration:1300,easing:'cubic-bezier(.3,.7,.2,1)'});
+  }
+  scrollTo(0,0); paper.focus({preventScroll:true});
+}
 const lans=[...document.querySelectorAll('.lan')]; let held=0;
 function fitWishes(){ // the largest lettering that keeps each wish inside its heart
   if($('wishes').hidden) return;
@@ -151,12 +169,43 @@ function fill(){
 const cv=$('snow'), g=cv.getContext('2d'); let sparks=[], W,H, storm=0; // storm goes from 0 to 1 when the snow globe is shaken
 const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
 size(); addEventListener('resize',size);
-const flakes=Array.from({length:440},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,s:.0005+Math.random()*.0011,p:Math.random()*6}));
+const flakes=Array.from({length:680},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,s:.0005+Math.random()*.0011,p:Math.random()*6}));
 function burst(x,y,n){ if(calm)return; for(let i=0;i<n;i++){const a=Math.random()*6.28,v=2+Math.random()*7;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,l:1,c:hues[i%6],r:3+Math.random()*4})} }
 const sp=new Path2D(star); let old=0;
+/* ---------- catch the snow: move the mouse (or a finger) over the flakes, or scroll to catch many at once ---------- */
+const hand={x:0,y:0,far:true,moved:-9999}; let shown=0; // shown is how many flakes fall on this page
+const flakeAt=(f,now)=>[f.x*W+Math.sin(now/1400+f.p)*14, f.y*H];
+function catchSnow(x,y,reach){
+  const ax=hand.far?x:hand.x, ay=hand.far?y:hand.y, dx=x-ax, dy=y-ay, len=dx*dx+dy*dy; hand.x=x; hand.y=y; hand.far=false; hand.moved=performance.now();
+  flakes.forEach((f,i)=>{ if(i>=shown||f.caught) return; const [fx,fy]=flakeAt(f,old), t=len?Math.max(0,Math.min(1,((fx-ax)*dx+(fy-ay)*dy)/len)):0; // nearest point on the path of the mouse
+    if(Math.hypot(fx-ax-t*dx,fy-ay-t*dy)<reach){ f.caught=1; f.back=hand.moved+1500+Math.random()*5000 } });
+  if(calm){ requestAnimationFrame(frame); clearTimeout(refill); refill=setTimeout(()=>{ freshSnow(); requestAnimationFrame(frame) },3000) }
+}
+let refill=0;
+/* the snow on the television: brushed off by the mouse, it builds up again once left alone, and gets deeper with time */
+const drift=document.querySelector('.drift'); let pile=1, brushed=0;
+function snowOnTv(now,k){
+  const r=drift.parentNode.getBoundingClientRect(); if(!r.width) return;
+  const over=!hand.far&&hand.x>r.left-6&&hand.x<r.right+6&&hand.y>r.top-14-16*pile&&hand.y<r.top+24;
+  if(over){ if(!brushed&&pile>.08) drift.classList.add('swept'); brushed=now; return }
+  if(brushed){ if(now-brushed<1300) return; brushed=0; pile=0; drift.classList.remove('swept') } // fallen off, so it starts again from nothing
+  pile=Math.min(2.1,pile+k*(pile<1?.0028:.0015)); drift.style.setProperty('--pile',pile.toFixed(3)); // about 6 seconds to cover the frame, then slowly deeper
+}
+function freshSnow(){ flakes.forEach(f=>{f.caught=0;f.grow=1}); drift.classList.remove('swept'); pile=1; brushed=0; drift.style.setProperty('--pile',1) } // each page starts with new snow
+addEventListener('pointermove',e=>catchSnow(e.clientX,e.clientY,e.pointerType==='touch'?46:34),{passive:true});
+addEventListener('pointerdown',e=>{ hand.far=true; catchSnow(e.clientX,e.clientY,46) },{passive:true});
+document.documentElement.addEventListener('pointerleave',()=>hand.far=true);
+for(const n of['pointerup','pointercancel']) addEventListener(n,e=>{ if(e.pointerType==='touch') hand.far=true });
+addEventListener('wheel',e=>catchSnow(e.clientX,e.clientY,130),{passive:true});
 function frame(now){
-  const k=Math.min(3,(now-old)/16.7||1); old=now; g.clearRect(0,0,W,H); g.fillStyle='#fff'; g.globalAlpha=.8;
-  flakes.forEach((f,i)=>{if(i>=90+350*storm)return;f.y+=f.s*k*(1+storm*5);f.x=(f.x+storm*.004*k)%1;if(f.y>1.02){f.y=-.02;f.x=Math.random()}g.beginPath();g.arc(f.x*W+Math.sin(now/1400+f.p)*14,f.y*H,f.r,0,7);g.fill()});
+  const k=Math.min(3,(now-old)/16.7||1); if(!calm) snowOnTv(now,k); old=now; g.clearRect(0,0,W,H); g.fillStyle=$('letter').hidden?'#fff':'#e3a3aa'; g.globalAlpha=.8; // rose snow, to show on the white page
+  const calmSnow=!$('home').hidden?260:!$('song').hidden?400:!$('wishes').hidden?680:!$('date').hidden?460:90; // heavier snow on most pages, heaviest behind the wishes
+  shown=calmSnow+(flakes.length-calmSnow)*storm;
+  flakes.forEach((f,i)=>{if(i>=shown)return;
+    if(f.caught){ if(calm) f.caught=0.001; if(f.caught<.02){ if(!calm&&now>f.back&&now-hand.moved>1200){ f.caught=0; f.grow=0; f.x=Math.random(); f.y=Math.random()*.8-.02 } return } // left alone, it comes back
+      // caught: it flies to the hand and melts
+      const [x,y]=flakeAt(f,now), c=f.caught; f.caught=Math.max(.001,c-.06*k); g.beginPath(); g.arc(hand.x+(x-hand.x)*c,hand.y+(y-hand.y)*c,f.r*(.4+c),0,7); g.fill(); return }
+    f.y+=f.s*k*(1+storm*5);f.x=(f.x+storm*.004*k)%1;if(f.y>1.02){f.y=-.02;f.x=Math.random()}g.beginPath();f.grow=Math.min(1,(f.grow??1)+.02*k);g.arc(f.x*W+Math.sin(now/1400+f.p)*14,f.y*H,f.r*f.grow,0,7);g.fill()});
   sparks=sparks.filter(s=>s.l>0); sparks.forEach(s=>{s.x+=s.vx*k;s.y+=s.vy*k;s.vy+=.16*k;s.l-=.014*k;g.save();g.globalAlpha=Math.max(0,s.l);g.fillStyle=s.c;g.translate(s.x,s.y);g.rotate(s.l*6);g.scale(s.r/14,s.r/14);g.fill(sp);g.restore()});
   if(!calm) requestAnimationFrame(frame);
 }

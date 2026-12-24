@@ -10,6 +10,12 @@
 
 <!-- ============ LANDSCAPE ============ -->
 <img class="scene" alt="" src="images/background.jpg">
+<img class="scene first" alt="" src="images/background-3.jpg">
+<img class="scene pick" alt="" src="images/background-4.jpg">
+<img class="scene silk" alt="" src="images/background-white.webp">
+<img class="scene robin" alt="" src="images/bird.jpg">
+<img class="scene village" alt="" src="images/background.webp">
+<img class="scene deer" alt="" src="images/tree-2.jpg">
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <button id="back" aria-label="Back to the box" title="Back to the box" hidden=""><img alt="" src="images/gift.png"></button>
@@ -18,13 +24,11 @@
 <section class="view" id="home">
   <h1 data-t="title"></h1>
   <div class="stage">
-    <img class="deco fir" alt="" src="images/christmas-tree.webp">
-    <img class="deco santa" alt="" src="images/santa-cluas.png">
-    <button id="parcel" aria-label="Open the parcel">
+    <button id="parcel">
       <i class="glow"></i>
       <svg viewBox="0 0 486 486" aria-hidden="true"><image href="images/gift.png" width="486" height="486"></image><text id="tag" text-anchor="middle"><tspan x="0" y="0">open</tspan><tspan x="0" y="24">me</tspan></text></svg>
+      <span class="cta">Click to Open Me</span>
     </button>
-    <img class="deco doll" alt="" src="images/doll.png">
   </div>
 </section>
 
@@ -32,7 +36,6 @@
 <section class="view" id="shelf" hidden="">
   <h2>Pick one to open</h2>
   <div class="shelf">
-    <img class="deco fir" alt="" src="images/christmas-tree.webp">
     <img class="deco santa" alt="" src="images/santa-cluas.png">
     <div class="card">
       <img class="deco peek" alt="" src="images/santa-cluas-side.png">
@@ -53,13 +56,10 @@
       <img class="pine" alt="" src="images/christmas-tree.webp">
       <svg viewBox="0 0 760 997" aria-hidden="true"><g id="bulbs"></g></svg>
       <div id="orns"></div>
-      <img class="deco parcel" alt="" src="images/gift.png">
-      <img class="deco snowman" alt="" src="images/snow.png">
     </div>
     <div class="pics">
       <button id="after" class="polaroid" aria-label="Show the next photo"><i></i></button>
       <figure class="frame polaroid"><div class="pic"><img id="pic" alt=""><button id="prev" aria-label="Previous photo">‹</button><button id="next" aria-label="Next photo">›</button></div><figcaption id="cap"></figcaption><small id="sample">Sample picture. Your photo goes here.</small></figure>
-      <img class="deco garland" alt="" src="images/hanging.webp">
     </div>
   </div>
 </section>
@@ -68,41 +68,35 @@
 <section class="view" id="song" hidden="">
   <h2>This one is for you</h2>
   <div class="cinema">
-    <img class="deco fir" alt="" src="images/christmas-tree.webp">
-    <img class="deco santa" alt="" src="images/santa-cluas.png">
     <div class="vinyl" aria-hidden="true"><i id="label"></i></div>
     <div class="marquee">
+      <svg class="drift" viewBox="0 0 660 46" aria-hidden="true"><linearGradient id="snowcap" x2="0" y2="1"><stop stop-color="#fff"></stop><stop offset=".6" stop-color="#f4f8ff"></stop><stop offset="1" stop-color="#c3d3ea"></stop></linearGradient><path d="M8 30C10 17 28 14 46 16 74 6 104 9 128 14 160 5 196 8 224 13 262 7 300 10 330 12 366 7 402 9 432 14 466 5 502 8 530 14 560 7 592 9 614 16 634 14 650 18 652 30 652 39 640 40 634 34 626 28 616 31 610 36 602 43 590 40 584 34 570 27 552 30 542 34 530 40 516 34 504 31 482 27 462 30 446 33 420 28 396 29 372 32 344 28 318 29 292 32 264 28 240 30 222 34 212 43 198 41 190 34 170 28 150 30 136 33 124 38 112 36 102 32 88 29 74 31 66 36 58 44 46 42 40 35 30 30 24 33 20 37 14 40 7 37 8 30Z" fill="url(#snowcap)"></path></svg>
+      <img class="santa-peek" alt="" src="images/santa-peek.webp">
       <div class="screen" id="screen"><svg viewBox="45 45 310 174" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#fff" id="flakes"></g></svg><a id="watch" href="#song"><i></i></a></div>
     </div>
-    <img class="deco doll" alt="" src="images/doll.png">
   </div>
   <div class="player"><b data-t="songName"></b><div class="bar" id="bar"><i id="prog"></i></div><div class="row"><button class="btn red" id="play">Play</button><a class="btn" id="link" target="_blank" rel="noopener" hidden="">Open our song</a></div></div>
 </section>
 
 <!-- ============ 5. LETTER ============ -->
 <section class="view" id="letter" hidden="">
-  <img class="deco fir" alt="" src="images/christmas-tree.webp">
-  <img class="deco box" alt="" src="images/gift.png">
-  <img class="deco snowman" alt="" src="images/snow.png">
-  <img class="deco post" alt="" src="images/envelope.webp">
-  <h2 id="lt">Break the seal</h2>
-  <button id="env" aria-label="Break the seal and open the letter">
-    <span class="back"></span>
-    <span class="note" data-t="letterHead"></span>
-    <svg class="front" viewBox="0 0 1000 700" aria-hidden="true"><path d="M0 0 470 380 0 700Z" fill="#f3e2c6"></path><path d="M1000 0 530 380 1000 700Z" fill="#f3e2c6"></path><path d="M0 700 455 330Q500 296 545 330L1000 700Z" fill="#fbeeda" stroke="#d9bd92" stroke-width="3"></path></svg>
-    <img class="stamp" alt="" src="images/stamp.webp">
-    <span class="flap"><svg viewBox="0 0 1000 440" aria-hidden="true"><path d="M2 2H998L545 408Q500 446 455 408Z" fill="#fdf3e2" stroke="#d9bd92" stroke-width="3"></path></svg><svg viewBox="0 0 1000 440" aria-hidden="true"><path d="M2 2H998L545 408Q500 446 455 408Z" fill="#f3e2c6"></path><path d="M70 2H930L530 360Q500 386 470 360Z" fill="#8c1526"></path></svg></span>
-    <span class="wax"><img alt="" src="images/seal.webp"><img alt="" src="images/seal.webp"></span>
+  <h2 id="lt">Open the letter</h2>
+  <button id="env" aria-label="Open the letter">
+    <svg class="back" viewBox="0 0 528 536" aria-hidden="true"><path d="M33 196 522 191 508 420 22 420Z" fill="#3a060e"></path></svg>
+    <span class="note" aria-hidden="true"><b data-t="letterHead"></b><span data-t="letter"></span></span>
+    <img class="front" alt="" src="images/letter-front.webp">
+    <span class="flap"><svg viewBox="0 0 528 536" aria-hidden="true"><linearGradient id="fold"><stop stop-color="#6b1420"></stop><stop offset=".55" stop-color="#8f2c3a"></stop><stop offset="1" stop-color="#b04a5a"></stop></linearGradient><path d="M33 198Q32 192 40 191L515 187Q523 187 522 193 521 198 514 204L282 373Q263 387 245 373L42 208Q34 202 33 198Z" fill="url(#fold)" stroke="#c4606e" stroke-opacity=".55"></path></svg><img alt="" src="images/letter-flap.webp"></span>
+    <span class="wax"><img alt="" src="images/letter-seal.webp"></span>
   </button>
   <article class="paper" id="paper" tabindex="-1" hidden="">
-    <img class="deco garland" alt="" src="images/hanging.webp"><img class="stamp" alt="" src="images/stamp.webp">
+    <img class="santa-peek" alt="" src="images/santa-peek.webp">
     <h2 data-t="letterHead"></h2><div data-t="letter"></div><p data-t="from"></p>
-    <img class="stuck" alt="" src="images/seal.webp">
   </article>
 </section>
 
 <!-- ============ 6. WISHES ============ -->
 <section class="view" id="wishes" hidden="">
+  <svg class="paints" width="0" height="0" aria-hidden="true"><radialGradient id="ruby" cx=".32" cy=".22" r=".95"><stop stop-color="#d8455a"></stop><stop offset=".45" stop-color="#a3142a"></stop><stop offset="1" stop-color="#5f0716"></stop></radialGradient><radialGradient id="pine" cx=".32" cy=".22" r=".95"><stop stop-color="#4a9270"></stop><stop offset=".45" stop-color="#1c5237"></stop><stop offset="1" stop-color="#0a2a1b"></stop></radialGradient><radialGradient id="rubylit" cx=".32" cy=".22" r=".95"><stop stop-color="#ff8f8a"></stop><stop offset=".45" stop-color="#dc2740"></stop><stop offset="1" stop-color="#94102a"></stop></radialGradient><radialGradient id="pinelit" cx=".32" cy=".22" r=".95"><stop stop-color="#8fdcae"></stop><stop offset=".45" stop-color="#2f8a5c"></stop><stop offset="1" stop-color="#125036"></stop></radialGradient></svg>
   <div class="sky">
     <div class="middle">
       <h2>My wishes for you!</h2>
@@ -124,7 +118,6 @@
 
 <!-- ============ 7. THE QUESTION ============ -->
 <section class="view" id="date" hidden="">
-  <img class="deco fir" alt="" src="images/christmas-tree.webp">
   <img class="deco santa" alt="" src="images/santa-cluas.png">
   <h2>Shake the snow globe</h2>
   <div class="pair">
