@@ -3,7 +3,7 @@
 // For a song, paste its YouTube address in "songLink".
 window.CONTENT = {
   "title": "Merry Christmas, my darling",
-  "from": "Yours, always",
+  "from": "Merry Christmas, my favourite person. ❤️🎄",
   "photos": [
     {
       "src": "images/image-couple-1.jpg",
@@ -29,16 +29,35 @@ window.CONTENT = {
   "songName": "Justin Bieber - Mistletoe",
   "songFile": "",
   "songLink": "https://youtu.be/LUjn3RpkcKY",
-  "letterHead": "To my favourite person,",
-  "letter": "I wanted to give you something you could open more than once, so I made you this.\n\nThis year went by quickly, but the parts I remember best all have you in them: the long talks, the bad jokes, the quiet evenings when we did nothing and it was still the best part of my week.\n\nThank you for being patient with me, and for being kind when nobody was looking. I hope this winter is gentle with you, and I hope I get to be there for all of it.",
+  "letterHead": "To My Favourite Person ❤️",
+  "letter": "Even though we’re miles apart, you will always have a special place in my heart.\n\nThank you for being patient, understanding, and always working hard for your dreams and our future.\n\nI wish you good health, endless happiness, success, and countless reasons to smile every day.\n\nMay our love continue to grow stronger despite the distance. I look forward to the day we can finally be together and build our beautiful future side by side.",
   "wishes": [
-    "I wish you endless happiness and reasons to smile every single day, this Christmas and beyond.",
-    "I wish for us to go on more exciting adventures and create unforgettable memories together.",
-    "May all your hard work pay off in the coming year, bringing you success in everything you pursue.",
-    "May our love continue to grow stronger, deeper, and sweeter with every season we share.",
-    "I wish you good health, peace of mind, and plenty of cosy, quiet days.",
-    "Above all, I wish you feel deeply loved, appreciated, and never alone."
+    {
+      "title": "1. Happiness & Smiles",
+      "text": "I wish you endless happiness, countless reasons to smile, and beautiful moments that make your heart feel warm every single day."
+    },
+    {
+      "title": "2. Success & Dreams",
+      "text": "I wish all your hard work pays off, your dreams come true, and every step you take leads you closer to success."
+    },
+    {
+      "title": "3. Our Love",
+      "text": "I wish our love continues to grow stronger, deeper, and sweeter with every passing day, no matter the distance between us."
+    },
+    {
+      "title": "4. Adventures & Memories",
+      "text": "I wish we could share more beautiful adventures, explore new places, and create unforgettable memories together."
+    },
+    {
+      "title": "5. Health & Peace",
+      "text": "I wish you good health, peace of mind, a happy heart, and enough time to rest and enjoy life’s little blessings."
+    },
+    {
+      "title": "6. Forever Together",
+      "text": "Above all, I wish you always feel loved, appreciated, supported, and never alone. May we continue choosing each other, growing together, and building a beautiful future hand in hand. ❤️"
+    }
   ],
+  "names": "Kheang ❤️ Vatey",
   "question": "Will you be my Christmas date?",
   "when": "Friday 25 December, 7 in the evening",
   "where": "Wear something warm. I will come and get you."

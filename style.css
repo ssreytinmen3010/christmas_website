@@ -114,6 +114,16 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 
 #last{position:relative;padding:10px 26px 10px 84px}
 #last i{position:absolute;left:4px;top:50%;width:68px;height:68px;margin-top:-34px;border-radius:50%;border:3px solid #e8bd6a;background:url(images/snow-glob.jpg) 50% 42%/125%;box-shadow:0 4px 10px #2a040a88}
+/* slide the globe to the end to open the last page. --x is how far it has moved, --done goes from 0 to 1 */
+#last:not(:disabled){--x:0px;--done:0;width:min(400px,86vw);min-height:60px;padding:10px 40px 10px 84px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transform:none;cursor:default}
+#last:not(:disabled)::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--x) + 76px);border-radius:99px;background:linear-gradient(90deg,#c8375a,#f0a24e);opacity:min(1,var(--done)*6)}
+#last:not(:disabled)::after{content:"›››";position:absolute;right:20px;top:50%;translate:0 -54%;font:800 26px/1 Nunito,sans-serif;letter-spacing:1px;color:#d9a04a;opacity:calc(1 - var(--done)*1.6);animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+#last:not(:disabled) span{position:relative;opacity:calc(1 - var(--done)*1.6)}
+#last:not(:disabled) i{z-index:1;cursor:grab;touch-action:none;transform:translateX(var(--x)) rotate(calc(var(--done)*360deg));transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+#last.sliding{animation:none!important}#last.sliding i{cursor:grabbing;transition:none!important}
+#last.hint i{animation:tug .7s ease}
+@keyframes tug{30%{translate:34px 0}55%{translate:0 0}75%{translate:14px 0}}
 #last:disabled{background:#560b18;color:#ffe3dc;cursor:default;transform:none}
 #last:disabled i{filter:saturate(.55) brightness(.8)}
 #last:not(:disabled){color:#a8284b;font-size:19px;animation:ready 1.4s ease-in-out infinite alternate}
@@ -133,7 +143,9 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 .polaroid{background:#fffdf8 url(images/paper.jpg);background-blend-mode:multiply;color:var(--ink);border:0;border-radius:3px;box-shadow:0 14px 28px #2a040a99}
 .frame{position:relative;width:76%;margin:0;padding:4% 4% 3%;rotate:-3deg}
 .pic{position:relative}
-.pic img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;background:#f3e4d4;animation:come .5s ease}
+/* all the photos lie side by side in a strip, which scrolls to the chosen one */
+#reel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:2px;outline:0}#reel::-webkit-scrollbar{display:none}
+.pic img{display:block;flex:none;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:center;border-radius:2px;background:#f3e4d4}
 .pic button{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border:0;border-radius:50%;background:#fffaf2e6;color:#7a1322;font:800 30px/1 Nunito,sans-serif;padding:0 0 5px;box-shadow:0 2px 6px #0004}#prev{left:8px}#next{right:8px}
 .frame figcaption{display:grid;place-items:center;min-height:2.5em;font:700 clamp(21px,3.2svh,28px)/1.1 Caveat,cursive;padding:8px 4px 0}
 .frame small{display:block;font-size:14px;color:#7c4a45}
@@ -222,17 +234,17 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
 /* ============ MY WISHES ============ */
-#wishes{--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='10 10 220 202'%3E%3Cpath d='M120 212C60 164 10 124 10 72 10 34 38 10 68 10c24 0 44 14 52 36 8-22 28-36 52-36 30 0 58 24 58 62 0 52-50 92-110 140Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;overflow-x:clip;padding-bottom:28px}
-.sky{display:grid;grid-template-columns:1fr minmax(0,1.35fr) 1fr;gap:0 clamp(8px,2vw,30px);width:min(1220px,100%);align-items:center}
+#wishes{--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='10 10 220 202'%3E%3Cpath d='M120 212C60 164 10 124 10 72 10 34 38 10 68 10c24 0 44 14 52 36 8-22 28-36 52-36 30 0 58 24 58 62 0 52-50 92-110 140Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;overflow-x:clip;padding-top:28px;padding-bottom:28px}
+.sky{display:grid;grid-template-columns:1.3fr minmax(0,1fr) 1.3fr;grid-auto-rows:26.5svh;gap:0 clamp(4px,1vw,20px);width:min(1500px,100%);align-items:center}
 .middle{grid-column:2;grid-row:1/4;display:grid;justify-items:center;gap:clamp(12px,2.6vh,26px)}
-.ginger{position:relative;width:min(72%,42svh)}
+.ginger{position:relative;width:min(74%,40svh)}
 .ginger img{display:block;width:100%;filter:drop-shadow(0 14px 14px #4a1a1066)}
 .held{position:absolute;left:-17%;top:32%;width:38%;aspect-ratio:220/202;padding:0;border:0;background:none;rotate:-12deg;filter:drop-shadow(0 6px 6px #2a040a88);transition:scale .25s}
 .held.right{left:auto;right:-17%;top:22%;rotate:12deg}
 .held:hover{scale:1.08}
 .held::before{content:"";position:absolute;inset:0;background:#fffaf0;-webkit-mask:var(--heart);mask:var(--heart)}
 .held i{position:absolute;inset:5%;background:#f3e4d4 center/cover;-webkit-mask:var(--heart);mask:var(--heart)}
-.lan{container-type:inline-size;position:relative;width:min(100%,29svh,285px);aspect-ratio:240/220;border:0;background:none;padding:0;--c:url(#ruby);--wait:0s;transform-origin:50% -70svh;animation:drop 1.5s var(--wait) both,swing 4.5s ease-in-out infinite alternate}
+.lan{container-type:inline-size;position:relative;width:min(100%,38svh,24vw);aspect-ratio:240/220;border:0;background:none;padding:0;--c:url(#ruby);--wait:0s;transform-origin:50% -70svh;animation:drop 1.5s var(--wait) both,swing 4.5s ease-in-out infinite alternate}
 .lan.green{--c:url(#pine)}
 .paints{position:absolute}
 /* every heart hangs on its own gold line, which drops from above the page */
@@ -250,13 +262,14 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 .lan.lit::before{opacity:1}.lan.lit{--c:url(#rubylit)}.lan.green.lit{--c:url(#pinelit)}.lan.lit .stitch{stroke:#ffd873;opacity:1}
 .lan span{position:absolute;left:0;right:0;top:23%;bottom:0;text-align:center;font:400 calc(var(--k,1)*11cqw)/1.1 "Caveat Brush",Caveat,cursive;color:#fffaf2;text-shadow:0 1px 3px #0009}
 /* two invisible edges that make the words follow the heart */
+.lan strong{display:block;font-weight:400;font-size:1.22em;color:#ffdf94;margin-bottom:.15em}
 .lan span i{float:left;width:50%;height:100%}
 .lan span i:first-child{shape-outside:polygon(0 0,24% 0,24% 12%,29% 29%,43% 47%,63% 64%,87% 81%,100% 90%,100% 100%,0 100%)}
 .lan span i+i{float:right;shape-outside:polygon(100% 0,76% 0,76% 12%,71% 29%,57% 47%,37% 64%,13% 81%,0 90%,0 100%,100% 100%)}
 .l0,.l2,.l4{grid-column:1}.l1,.l3,.l5{grid-column:3}.l0,.l1{grid-row:1}.l2,.l3{grid-row:2}.l4,.l5{grid-row:3}
 .l0,.l4{justify-self:end}.l2{justify-self:start}.l1,.l5{justify-self:start}.l3{justify-self:end}
 #lit{min-height:1.5em;font-weight:800;color:#fff;background:#560b18;border-radius:99px;padding:8px 22px}
-@media(max-width:760px){.sky{grid-template-columns:1fr 1fr;gap:12px 10px}.middle{grid-column:1/-1;grid-row:1}.ginger{width:min(58vw,40svh)}.lan{width:100%;justify-self:center;grid-column:auto;grid-row:auto}}
+@media(max-width:760px){.sky{grid-template-columns:1fr;grid-auto-rows:auto;gap:14px}.middle{grid-column:1/-1;grid-row:1}.ginger{width:min(58vw,40svh)}.lan{width:min(100%,400px);justify-self:center;grid-column:auto;grid-row:auto}#wishes{padding-top:72px}.l0{z-index:6}.l1{z-index:5}.l2{z-index:4}.l3{z-index:3}.l4{z-index:2}.l5{z-index:1}.middle{z-index:7}}
 
 /* ============ THE SNOW GLOBE AND THE QUESTION ============ */
 /* --s is the width of the globe */
@@ -265,6 +278,9 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 .stand{display:grid;justify-items:center;gap:14px}
 #globe{position:relative;width:var(--s);aspect-ratio:640/690;padding:0;border:0;background:none;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;transform-origin:50% 95%;will-change:transform}
 #globe svg{filter:drop-shadow(0 0 34px #ffd27a77) drop-shadow(0 20px 18px #2a040a88)}
+/* the two names on the brass plate of the globe */
+#names{font:400 48px "Caveat Brush",Caveat,cursive;fill:#6b0f1c}
+.plate{filter:drop-shadow(0 4px 4px #0008)}
 #globe:active{cursor:grabbing}
 #globe svg,#globe canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hint{padding:8px 22px;border-radius:99px;background:#560b18;font-weight:800}

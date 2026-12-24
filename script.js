@@ -34,6 +34,7 @@ function show(){
   if(v!=='song'){ stop(); songScreen() }
   if(v!=='letter') sealLetter();
   if(v==='wishes') fitWishes();
+  if(v==='tree') reelTo(false);
   if(v==='date') openGlobe();
   if(v==='home') $('parcel').classList.remove('open');
   if(gifts.includes(v)){ seen.add(v); try{ localStorage.setItem('opened',JSON.stringify([...seen])) }catch(e){} }
@@ -41,25 +42,42 @@ function show(){
   const left = 4-seen.size;
   $('last').disabled = left>0;
   $('last').lastElementChild.textContent = left ? `Open all the gifts first: ${seen.size} of 4` : 'One last question';
-  freshSnow(); scrollTo(0,0);
+  slideTo(0); freshSnow(); scrollTo(0,0);
 }
 const go = v => { location.hash = v };
 addEventListener('hashchange', show);
 addEventListener('keydown',e=>{ if($('tree').hidden)return; if(e.key==='ArrowRight')photo(at+1); if(e.key==='ArrowLeft')photo(at-1) });
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $('back').onclick = ()=>go('shelf');
+/* the last button is a slider: drag its globe to the end. The whole page is watched, so a fast hand does not lose it */
+const slider=$('last'), knob=slider.firstElementChild; let grab=null;
+function slideTo(x){ const room=Math.max(1,slider.clientWidth-knob.offsetWidth-8); x=Math.max(0,Math.min(room,x)); slider.style.setProperty('--x',x+'px'); slider.style.setProperty('--done',(x/room).toFixed(3)); return x/room }
+knob.addEventListener('pointerdown',e=>{ if(slider.disabled) return; grab={from:e.clientX,done:0}; slider.classList.add('sliding') });
+addEventListener('pointermove',e=>{ if(grab) grab.done=slideTo(e.clientX-grab.from) });
+for(const n of['pointerup','pointercancel']) addEventListener(n,()=>{ if(!grab) return; const end=n==='pointerup'&&grab.done>.9, moved=grab.done>.02; grab=null; slider.classList.remove('sliding');
+  if(end){ slideTo(9999); const r=knob.getBoundingClientRect(); burst(r.x+r.width/2,r.y+r.height/2,30); setTimeout(()=>go('date'),calm?0:450) } else { slideTo(0); if(!moved) tug() } });
+function tug(){ slider.classList.remove('hint'); slider.offsetWidth; slider.classList.add('hint') } // a small pull shows which way to slide
+slider.onclick=e=>{ if(e.detail===0) go('date'); else if(e.target!==knob) tug() }; // the keyboard can still open it
 $('parcel').onclick = e => { $('parcel').classList.add('open'); const r=$('parcel').getBoundingClientRect(); burst(r.x+r.width/2,r.y+r.height*.42,60); setTimeout(()=>go('shelf'), calm?0:1300) };
 
 /* ---------- photos ---------- */
 let at=0;
 const spots=[[50,28],[36,46],[65,48],[25,69],[73,71],[49,65]];
-function photo(i){
+const reel=$('reel');
+function reelTo(smooth){ const im=reel.children[at]; if(im) reel.scrollTo({left:im.offsetLeft-reel.children[0].offsetLeft,behavior:smooth&&!calm?'smooth':'instant'}) }
+function photo(i,scroll=true){ // scroll is false when the strip was already moved by a finger
   const n=D.photos.length; at=(i+n)%n; const p=D.photos[at];
-  $('pic').src=p.src||drawing(at); $('pic').alt=p.caption; $('cap').textContent=p.caption; $('sample').hidden=!!p.src;
+  $('cap').textContent=p.caption; $('sample').hidden=!!p.src;
   document.querySelectorAll('.orn').forEach((o,k)=>o.setAttribute('aria-pressed',k===at));
   const m=(at+1)%n; $('after').firstElementChild.style.backgroundImage=`url("${D.photos[m].src||drawing(m)}")`; // the polaroid behind shows the next photo
-  $('pic').style.animation='none'; $('pic').offsetWidth; $('pic').style.animation='';
+  if(scroll) reelTo(true);
 }
+function fromTree(i){ // a photo on the tree was clicked: scroll the strip to it, and the page too when the big photo is out of view
+  photo(i); const f=document.querySelector('.frame'), r=f.getBoundingClientRect();
+  if(r.top<0||r.bottom>innerHeight) f.scrollIntoView({behavior:calm?'instant':'smooth',block:'center'});
+}
+let settle=0; reel.addEventListener('scroll',()=>{ clearTimeout(settle); settle=setTimeout(()=>{ if(!reel.clientWidth) return; const k=Math.round(reel.scrollLeft/(reel.clientWidth+10)); if(k!==at) photo(k,false) },140) }); // swiped by hand
+addEventListener('resize',()=>reelTo(false));
 $('prev').onclick=()=>photo(at-1); $('next').onclick=$('after').onclick=()=>photo(at+1);
 
 /* ---------- song: your own file, or a music box playing a carol from 1818 ---------- */
@@ -139,11 +157,12 @@ const lans=[...document.querySelectorAll('.lan')]; let held=0;
 function fitWishes(){ // the largest lettering that keeps each wish inside its heart
   if($('wishes').hidden) return;
   lans.forEach(b=>{ if(b.hidden) return; const s=b.querySelector('span'), end=s.lastChild; let k=1.1;
-    do{ b.style.setProperty('--k',k); k-=.04 }while(k>.4 && end.offsetTop+end.offsetHeight>s.clientHeight*.72) });
+    do{ b.style.setProperty('--k',k); k-=.02 }while(k>.3 && end.offsetTop+end.offsetHeight>s.clientHeight*.8) });
 }
 addEventListener('resize',fitWishes); document.fonts.ready.then(fitWishes); document.fonts.addEventListener('loadingdone',fitWishes);
 function wishScreen(){
-  lans.forEach((b,i)=>{ const w=D.wishes[i]||''; b.hidden=!w; b.querySelector('span').replaceChildren(document.createElement('i'),document.createElement('i'),w,document.createElement('b')); });
+  lans.forEach((b,i)=>{ const w=D.wishes[i]||'', head=document.createElement('strong'); b.hidden=!w; head.textContent=w.title||''; // a wish is a title and a text, or only a text
+    b.querySelector('span').replaceChildren(document.createElement('i'),document.createElement('i'),...(w.title?[head]:[]),w.text||w,document.createElement('b')); });
   fitWishes();
   ['hug','hug2'].forEach((h,k)=>{ const p=(held+k)%D.photos.length; $(h).firstElementChild.style.backgroundImage=`url("${D.photos[p].src||drawing(p)}")` }); // one photo in each hand
 }
@@ -159,9 +178,10 @@ $('ans').onclick=e=>{ if(!e.target.closest('button'))return; $('ans').hidden=tru
 /* ---------- put the words on the page ---------- */
 function fill(){
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=D[e.dataset.t]);
-  $('orns').replaceChildren(...D.photos.slice(0,spots.length).map((p,i)=>{const b=document.createElement('button');b.className='orn';b.style.left=spots[i][0]+'%';b.style.top=spots[i][1]+'%';b.style.backgroundImage=`url("${p.src||drawing(i)}")`;b.setAttribute('aria-label',p.caption);b.onclick=()=>photo(i);return b}));
+  $('orns').replaceChildren(...D.photos.slice(0,spots.length).map((p,i)=>{const b=document.createElement('button');b.className='orn';b.style.left=spots[i][0]+'%';b.style.top=spots[i][1]+'%';b.style.backgroundImage=`url("${p.src||drawing(i)}")`;b.setAttribute('aria-label',p.caption);b.onclick=()=>fromTree(i);return b}));
   $('camshot').setAttribute('href', D.photos[0].src||drawing(0)); // your first photo shows on the camera
   songScreen(); wishScreen();
+  reel.replaceChildren(...D.photos.map((p,i)=>{ const im=new Image(); im.src=p.src||drawing(i); im.alt=p.caption; return im }));
   photo(0);
 }
 
