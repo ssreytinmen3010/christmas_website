@@ -67,12 +67,14 @@ let at=0;
 const spots=[[50,28],[36,46],[65,48],[25,69],[73,71],[49,65]];
 const reel=$('reel');
 function reelTo(smooth){ const im=reel.children[at]; if(im) reel.scrollTo({left:im.offsetLeft-reel.children[0].offsetLeft,behavior:smooth&&!calm?'smooth':'instant'}) }
+const ratio=im=>im?.naturalWidth?im.naturalWidth/im.naturalHeight:1;
+function shape(){ const n=reel.children.length; if(!n) return; reel.style.aspectRatio=ratio(reel.children[at]); $('after').firstElementChild.style.aspectRatio=ratio(reel.children[(at+1)%n]) } // the white frame takes the shape of the photo, so all of it shows
 function photo(i,scroll=true){ // scroll is false when the strip was already moved by a finger
   const n=D.photos.length; at=(i+n)%n; const p=D.photos[at];
   $('cap').textContent=p.caption; $('sample').hidden=!!p.src;
   document.querySelectorAll('.orn').forEach((o,k)=>o.setAttribute('aria-pressed',k===at));
   const m=(at+1)%n; $('after').firstElementChild.style.backgroundImage=`url("${D.photos[m].src||drawing(m)}")`; // the polaroid behind shows the next photo
-  if(scroll) reelTo(true);
+  shape(); if(scroll) reelTo(true);
 }
 function fromTree(i){ // a photo on the tree was clicked: scroll the strip to it, and the page too when the big photo is out of view
   photo(i); const f=document.querySelector('.frame'), r=f.getBoundingClientRect();
@@ -248,9 +250,9 @@ addEventListener('resize',()=>no.style.transform='');
 function fill(){
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=D[e.dataset.t]);
   $('orns').replaceChildren(...D.photos.slice(0,spots.length).map((p,i)=>{const b=document.createElement('button');b.className='orn';b.style.left=spots[i][0]+'%';b.style.top=spots[i][1]+'%';b.style.backgroundImage=`url("${p.src||drawing(i)}")`;b.setAttribute('aria-label',p.caption);b.onclick=()=>fromTree(i);return b}));
-  $('camshot').setAttribute('href', D.photos[0].src||drawing(0)); // your first photo shows on the camera
+  document.querySelectorAll('.camshot').forEach(i=>i.setAttribute('href', D.photos[0].src||drawing(0))); // your first photo shows on the camera
   songScreen(); wishScreen();
-  reel.replaceChildren(...D.photos.map((p,i)=>{ const im=new Image(); im.src=p.src||drawing(i); im.alt=p.caption; return im }));
+  reel.replaceChildren(...D.photos.map((p,i)=>{ const im=new Image(); im.onload=shape; im.src=p.src||drawing(i); im.alt=p.caption; return im }));
   photo(0);
 }
 

@@ -61,7 +61,7 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 .silky .scene.robin{display:block;transform:none}
 @media(max-aspect-ratio:1/1){.scene.robin{width:100%;height:50svh;object-position:50% 84%;-webkit-mask:linear-gradient(#000 45%,transparent 76%);mask:linear-gradient(#000 45%,transparent 76%)}}
 @media(min-width:701px) and (max-aspect-ratio:1/1){.scene.robin{object-position:50% 59%}}
-@media(max-width:700px){.silky #back,.wishing #back{position:absolute;top:16px;bottom:auto}} /* so it never covers the words of the letter */
+@media(max-width:700px){.silky #back,.wishing #back,.hanging #back{position:absolute;top:16px;bottom:auto}} /* so it never covers the words of the letter */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ============ FIRST PAGE ============ */
@@ -100,9 +100,9 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 .card{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4%;padding:5%;border-radius:22px;border:3px solid #d9a04a;background:#fff6ea url(images/paper.jpg);background-blend-mode:multiply;box-shadow:0 0 0 7px #fff6ea,0 18px 34px #3d081277}
 .shelf button{padding:4% 2% 6%;border:0;border-radius:14px;background:none;color:var(--ink);font:400 clamp(19px,3.2svh,27px)/1.1 "Times New Roman",Times,serif;transition:background .25s;animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}
 .shelf button:nth-of-type(2){animation-delay:.12s}.shelf button:nth-of-type(3){animation-delay:.24s}.shelf button:nth-of-type(4){animation-delay:.36s}
-.shelf button svg{display:block;width:88%;margin:0 auto 8px;overflow:visible;transition:transform .3s;filter:drop-shadow(0 5px 4px #5e302055)}
+.shelf button>svg{display:block;width:88%;margin:0 auto 8px;overflow:visible;transition:transform .3s;filter:drop-shadow(0 5px 4px #5e302055)}
 .shelf button:hover{background:#f3d9b080}
-.shelf button:hover svg{transform:translateY(-5px) rotate(-3deg) scale(1.05)}
+.shelf button:hover>svg{transform:translateY(-5px) rotate(-3deg) scale(1.05)}
 .shelf span{white-space:nowrap}
 .shelf button.seen span::after{content:" ♥";color:#c4202f}
 .shelf :focus-visible{outline-color:#7a1322}
@@ -142,15 +142,15 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 .orn::before{content:"";position:absolute;left:50%;top:-15px;width:12px;height:12px;margin-left:-6px;border-radius:4px 4px 0 0;background:#e8bd6a;box-shadow:0 0 0 2px #8a5a1c}
 .orn:hover,.orn[aria-pressed=true]{scale:1.18;border-color:#ffe9a8;z-index:1}
 .bulb{animation:blink 2.4s infinite alternate}@keyframes blink{from{opacity:.25}}
-.pics{position:relative;width:min(100%,60svh,500px);margin:auto;padding:5% 0 9%}
+.pics{position:relative;width:min(100%,58svh,500px);margin:auto;padding:5% 0 9%}
 .polaroid{background:#fffdf8 url(images/paper.jpg);background-blend-mode:multiply;color:var(--ink);border:0;border-radius:3px;box-shadow:0 14px 28px #2a040a99}
 .frame{position:relative;width:76%;margin:0;padding:4% 4% 3%;rotate:-3deg}
 .pic{position:relative}
 /* all the photos lie side by side in a strip, which scrolls to the chosen one */
-#reel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:2px;outline:0}#reel::-webkit-scrollbar{display:none}
-.pic img{display:block;flex:none;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:center;border-radius:2px;background:#f3e4d4}
-.pic button{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border:0;border-radius:50%;background:#fffaf2e6;color:#7a1322;font:800 30px/1 Nunito,sans-serif;padding:0 0 5px;box-shadow:0 2px 6px #0004}#prev{left:8px}#next{right:8px}
-.frame figcaption{display:grid;place-items:center;min-height:2.5em;font:700 clamp(21px,3.2svh,28px)/1.1 Caveat,cursive;padding:8px 4px 0}
+#reel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:2px;outline:0;aspect-ratio:1;transition:aspect-ratio .45s ease}#reel::-webkit-scrollbar{display:none}
+.pic img{display:block;flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;border-radius:2px;background:#f3e4d4}
+.pic button{position:absolute;z-index:1;top:100%;margin-top:calc(4px + clamp(21px,3.2svh,28px)*1.25 - 18px);width:44px;height:44px;border:0;border-radius:50%;background:#fffaf2e6;color:#7a1322;font:800 30px/1 Nunito,sans-serif;padding:0 0 5px;box-shadow:0 2px 6px #0004}#prev{left:0}#next{right:0}
+.frame figcaption{display:grid;place-items:center;min-height:2.5em;font:700 clamp(21px,3.2svh,28px)/1.1 Caveat,cursive;padding:8px 50px 0;text-wrap:balance}
 .frame small{display:block;font-size:14px;color:#7c4a45}
 .polaroid :focus-visible{outline-color:#7a1322}
 #after{position:absolute;right:0;bottom:0;width:52%;padding:3% 3% 11%;rotate:7deg;transition:transform .3s}
@@ -159,7 +159,7 @@ h1,.view>h2,.middle h2{text-shadow:0 2px 14px #3d0812}
 @media(min-width:701px) and (max-aspect-ratio:1/1){#tree{justify-content:flex-start;padding-bottom:7svh}#tree .two{margin-top:auto;align-items:end}}
 @media(max-width:700px){.two{grid-template-columns:1fr;gap:44px}.tree{width:min(74vw,46svh)}.pics{width:min(100%,430px)}}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
-@media(max-width:700px){.two{grid-template-columns:1fr}#tree{padding-top:56px}.tree{width:min(96vw,58svh);margin-inline:-2vw}}
+@media(max-width:700px){.two{grid-template-columns:1fr}#tree{padding-top:78px}.frame figcaption{font-size:22px}.tree{width:min(96vw,58svh);margin-inline:-2vw}}
 
 /* ============ OUR SONG ============ */
 /* --w is the width of the screen; the decorations are sized from it */

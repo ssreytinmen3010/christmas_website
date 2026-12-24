@@ -2,27 +2,27 @@
 // For a photo, put the file in the images folder and write "src": "images/my-photo.jpg"
 // For a song, paste its YouTube address in "songLink".
 window.CONTENT = {
-  "title": "Merry Christmas, my darling",
+  "title": "Merry Christmas, My Darling",
   "from": "Merry Christmas, my favourite person. ❤️🎄",
   "photos": [
     {
-      "src": "images/image-couple-1.jpg",
+      "src": "images/photo-1.jpg",
       "caption": "My little happiness"
     },
     {
-      "src": "images/image-couple-2.jpg",
+      "src": "images/photo-2.jpg",
       "caption": "Partners in crime"
     },
     {
-      "src": "images/image-couple-3.jpg",
+      "src": "images/photo-3.jpg",
       "caption": "Love you, annoying human!"
     },
     {
-      "src": "images/image-couple-4.jpg",
+      "src": "images/photo-4.jpg",
       "caption": "Double trouble!"
     },
     {
-      "src": "images/image-couple-5.jpg",
+      "src": "images/photo-5.jpg",
       "caption": "You’re my happy pill."
     }
   ],
