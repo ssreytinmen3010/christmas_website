@@ -20,6 +20,8 @@
 
 <button id="back" aria-label="Back to the box" title="Back to the box" hidden=""><img alt="" src="images/gift.png"></button>
 
+<button id="sound" aria-label="Background music" aria-pressed="true" title="Music on or off" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="6" cy="18" rx="3.2" ry="2.6" fill="currentColor"/><ellipse cx="17" cy="16" rx="3.2" ry="2.6" fill="currentColor"/><path class="off" d="M3 3 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+
 <!-- ============ 1. THE PARCEL ============ -->
 <section class="view" id="home">
   <h1 data-t="title"></h1>
@@ -50,7 +52,7 @@
 
 <!-- ============ 3. PHOTO TREE ============ -->
 <section class="view" id="tree" hidden="">
-  <h2>The year, hung up in lights</h2>
+  <h2>A tree full of love!</h2>
   <div class="two">
     <div class="tree">
       <img class="pine" alt="" src="images/christmas-tree.webp">
@@ -102,8 +104,8 @@
       <h2>My wishes for you!</h2>
       <div class="ginger">
         <img alt="" src="images/doll.png">
-        <button class="held" id="hug" aria-label="Show the next photo"><i></i></button>
-        <button class="held right" id="hug2" aria-label="Show the next photo"><i></i></button>
+        <button class="held" id="hug" aria-label="Him, a little burst of stars"><i></i></button>
+        <button class="held right" id="hug2" aria-label="Her, a little burst of stars"><i></i></button>
       </div>
       <p id="lit" role="status">Tap a heart to light it</p>
     </div>
@@ -130,7 +132,7 @@
     </div>
     <div class="ticket" id="ticket" hidden="">
       <h2 id="q" data-t="question"></h2>
-      <div class="row" id="ans"><button class="btn red">Yes</button><button class="btn red green">Yes, if there is cocoa</button></div>
+      <div class="row" id="ans"><button class="btn red" id="yes">Yes, I do</button><button class="btn no" id="no">No</button></div>
       <p id="plan" hidden=""><strong data-t="when"></strong><span data-t="where"></span></p>
     </div>
   </div>

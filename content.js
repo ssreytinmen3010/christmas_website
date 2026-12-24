@@ -7,28 +7,29 @@ window.CONTENT = {
   "photos": [
     {
       "src": "images/image-couple-1.jpg",
-      "caption": "The first picture of us"
+      "caption": "My little happiness"
     },
     {
       "src": "images/image-couple-2.jpg",
-      "caption": "The day we could not stop laughing"
+      "caption": "Partners in crime"
     },
     {
       "src": "images/image-couple-3.jpg",
-      "caption": "Our favourite place"
+      "caption": "Love you, annoying human!"
     },
     {
       "src": "images/image-couple-4.jpg",
-      "caption": "You, not knowing I was looking"
+      "caption": "Double trouble!"
     },
     {
       "src": "images/image-couple-5.jpg",
-      "caption": "An ordinary, perfect day"
+      "caption": "You’re my happy pill."
     }
   ],
   "songName": "Justin Bieber - Mistletoe",
   "songFile": "",
   "songLink": "https://youtu.be/LUjn3RpkcKY",
+  "musicLink": "https://youtu.be/N3fknVEmefA",
   "letterHead": "To My Favourite Person ❤️",
   "letter": "Even though we’re miles apart, you will always have a special place in my heart.\n\nThank you for being patient, understanding, and always working hard for your dreams and our future.\n\nI wish you good health, endless happiness, success, and countless reasons to smile every day.\n\nMay our love continue to grow stronger despite the distance. I look forward to the day we can finally be together and build our beautiful future side by side.",
   "wishes": [
@@ -58,7 +59,8 @@ window.CONTENT = {
     }
   ],
   "names": "Kheang ❤️ Vatey",
-  "question": "Will you be my Christmas date?",
-  "when": "Friday 25 December, 7 in the evening",
-  "where": "Wear something warm. I will come and get you."
+  "question": "Do you love me?",
+  "answer": "Yes, I also love you",
+  "when": "Merry Christmas!",
+  "where": "We will have our date later."
 };

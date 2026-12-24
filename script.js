@@ -33,6 +33,7 @@ function show(){
   $('back').hidden = v==='home'||v==='shelf';
   if(v!=='song'){ stop(); songScreen() }
   if(v!=='letter') sealLetter();
+  if(v==='song') loadPlayer();
   if(v==='wishes') fitWishes();
   if(v==='tree') reelTo(false);
   if(v==='date') openGlobe();
@@ -91,7 +92,8 @@ function box(){
   tune.forEach(n=>{ping(hz[n[0]],t,.22);t+=+n.slice(1)*U});
   [...bars].forEach((b,i)=>chords[b].forEach((f,k)=>ping(f,.15+(i*6+k*2)*U,.07)));
 }
-function playing(on){ $('song').classList.toggle('playing',on); $('play').textContent=on?'Pause':'Play' }
+function playing(on){ $('song').classList.toggle('playing',on); $('play').textContent=on?'Pause':'Play';
+  document.querySelector('.vinyl').getAnimations().forEach(a=>{ if(a.animationName==='spin') a.updatePlaybackRate(on?2.5:1) }) } // the record turns faster with the music
 function stop(){ clearInterval(timer); if(ac){ac.close();ac=null} if(audio){audio.pause();audio=null} playing(false); $('prog').style.width=0 }
 function tick(){ clearInterval(timer); timer=setInterval(()=>{
   const p = audio ? audio.currentTime/(audio.duration||1) : ac ? ac.currentTime/(LEN+1.5) : 0;
@@ -112,9 +114,54 @@ const canEmbed = /^https?:$/.test(location.protocol);
 const launcher='http://localhost:8421/';
 function toLauncher(){ if(location.protocol!=='file:')return; const probe=new Image(); probe.onload=()=>location.replace(launcher+location.hash); probe.src=launcher+'images/gift.png?'+Date.now() }
 addEventListener('focus',toLauncher); toLauncher();
+// The YouTube player loads behind the cover as soon as the song page opens, so Play starts quickly.
+let player=null, asker=0;
+const tell=m=>player?.contentWindow?.postMessage(JSON.stringify(m),'*');
+function loadPlayer(){
+  const id=videoId(D.songLink); if(!id||!canEmbed||player) return;
+  player=document.createElement('iframe'); player.title=D.songName; player.tabIndex=-1; player.className='waiting';
+  player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; player.referrerPolicy='strict-origin-when-cross-origin';
+  player.src=`https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`;
+  player.onload=()=>tell({event:'listening',id:1}); $('screen').append(player);
+}
+addEventListener('message',e=>{ // the player reports whether it is really playing: 1 playing, 2 paused, 0 finished
+  if(!player||e.source!==player.contentWindow) return;
+  let m; try{ m=JSON.parse(e.data) }catch(_){ return }
+  const now=m.event==='onStateChange'?m.info:m.info?.playerState;
+  if(now===1){ clearInterval(asker); playing(true) } else if(now===2||now===0) playing(false);
+});
+/* ---------- background music: plays on every page except the song page ---------- */
+let music=null, musicOn=true, musicPlaying=false, musicAsker=0;
+const musicTell=(func,args=[])=>music?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),'*');
+const musicWanted=()=>musicOn&&location.hash!=='#song';
+function musicCheck(){ // play or pause, to fit the page and the button
+  if(!music) return;
+  clearInterval(musicAsker); $('sound').hidden=location.hash==='#song';
+  if(!musicWanted()) return musicTell('pauseVideo');
+  let tries=0; const ask=()=>{ music.contentWindow?.postMessage('{"event":"listening","id":2}','*'); musicTell('setVolume',[45]); musicTell('playVideo'); if(++tries>40) clearInterval(musicAsker) };
+  musicAsker=setInterval(ask,500); ask();
+}
+if(canEmbed&&videoId(D.musicLink||'')){
+  const id=videoId(D.musicLink);
+  music=document.createElement('iframe'); music.id='music'; music.title='Background music'; music.tabIndex=-1; music.setAttribute('aria-hidden','true');
+  music.allow='autoplay; encrypted-media'; music.referrerPolicy='strict-origin-when-cross-origin';
+  music.src=`https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&playsinline=1&controls=0&loop=1&playlist=${id}&origin=${encodeURIComponent(location.origin)}`;
+  music.onload=musicCheck; document.body.append(music); $('sound').hidden=location.hash==='#song';
+  addEventListener('message',e=>{
+    if(e.source!==music.contentWindow) return;
+    let m; try{ m=JSON.parse(e.data) }catch(_){ return }
+    const now=m.event==='onStateChange'?m.info:m.info?.playerState; if(now===undefined||now===null) return;
+    musicPlaying=now===1; if(now!==1) return;
+    clearInterval(musicAsker); if(!musicWanted()) musicTell('pauseVideo');
+  });
+  addEventListener('hashchange',musicCheck);
+  // browsers keep a page silent until the first click, tap or key, so the music starts there at the latest
+  for(const n of ['click','keydown']) addEventListener(n,e=>{ if(!musicPlaying&&musicWanted()&&!e.target.closest?.('#sound')) musicCheck() });
+  $('sound').onclick=()=>{ musicOn=!musicOn; $('sound').setAttribute('aria-pressed',musicOn); musicCheck() };
+}
 function songScreen(){
   const id=videoId(D.songLink), web=!id&&/^https?:\/\//.test(D.songLink); // a YouTube song never leaves this page
-  $('screen').querySelector('iframe')?.remove(); $('watch').hidden=false; $('screen').querySelector('p')?.remove();
+  clearInterval(asker); player?.remove(); player=null; $('watch').hidden=false; $('screen').querySelector('p')?.remove();
   $('screen').style.backgroundImage=(id?`url("https://i.ytimg.com/vi/${id}/hqdefault.jpg"),`:'')+`url("${drawing(2)}")`;
   if(id){ const big=new Image(); big.onload=()=>{ if(big.width>200&&videoId(D.songLink)===id) $('screen').style.backgroundImage=`url("${big.src}")` }; big.src=`https://i.ytimg.com/vi/${id}/maxresdefault.jpg` } // sharper cover when there is one
   $('screen').querySelector('svg').style.display=id?'none':'';
@@ -128,10 +175,9 @@ $('watch').onclick=e=>{
   if(!id){ e.preventDefault(); return $('play').click() }
   e.preventDefault();
   if(!canEmbed){ const p=document.createElement('p'); p.setAttribute('role','status'); p.textContent='To play the video, double-click “Open my gift.bat” in the gift folder, then come back to this page.'; toLauncher(); $('watch').hidden=$('play').hidden=true; $('screen').append(p); return }
-  const f=document.createElement('iframe');
-  f.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`; f.title=D.songName;
-  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy='strict-origin-when-cross-origin';
-  $('watch').hidden=$('play').hidden=true; $('screen').append(f); playing(true);
+  loadPlayer(); player.className=''; player.removeAttribute('tabindex'); $('watch').hidden=$('play').hidden=true;
+  let tries=0; const ask=()=>{ tell({event:'listening',id:1}); tell({event:'command',func:'playVideo',args:[]}); if(++tries>40) clearInterval(asker) }; // ask until it answers
+  clearInterval(asker); asker=setInterval(ask,500); ask();
 };
 
 /* ---------- letter, wishes, question ---------- */
@@ -153,7 +199,7 @@ function readLetter(){
   }
   scrollTo(0,0); paper.focus({preventScroll:true});
 }
-const lans=[...document.querySelectorAll('.lan')]; let held=0;
+const lans=[...document.querySelectorAll('.lan')];
 function fitWishes(){ // the largest lettering that keeps each wish inside its heart
   if($('wishes').hidden) return;
   lans.forEach(b=>{ if(b.hidden) return; const s=b.querySelector('span'), end=s.lastChild; let k=1.1;
@@ -164,7 +210,6 @@ function wishScreen(){
   lans.forEach((b,i)=>{ const w=D.wishes[i]||'', head=document.createElement('strong'); b.hidden=!w; head.textContent=w.title||''; // a wish is a title and a text, or only a text
     b.querySelector('span').replaceChildren(document.createElement('i'),document.createElement('i'),...(w.title?[head]:[]),w.text||w,document.createElement('b')); });
   fitWishes();
-  ['hug','hug2'].forEach((h,k)=>{ const p=(held+k)%D.photos.length; $(h).firstElementChild.style.backgroundImage=`url("${D.photos[p].src||drawing(p)}")` }); // one photo in each hand
 }
 lans.forEach(b=>b.onclick=()=>{
   b.classList.toggle('lit'); const r=b.getBoundingClientRect(), up=lans.filter(x=>!x.hidden), n=up.filter(x=>x.classList.contains('lit')).length;
@@ -172,8 +217,31 @@ lans.forEach(b=>b.onclick=()=>{
   $('lit').textContent = n===up.length ? 'All lit. Every one of them is yours.' : n ? `${n} of ${up.length} lit` : 'Tap a heart to light it';
   if(n===up.length) for(let i=0;i<3;i++) setTimeout(()=>burst(innerWidth*(.25+.25*i),innerHeight*.3,36),i*200);
 });
-$('hug').onclick=$('hug2').onclick=()=>{ held=(held+1)%D.photos.length; wishScreen() };
-$('ans').onclick=e=>{ if(!e.target.closest('button'))return; $('ans').hidden=true; $('plan').hidden=false; $('q').textContent='Then it is a date'; for(let i=0;i<4;i++)setTimeout(()=>burst(innerWidth*(.2+.2*i),innerHeight*.35,40),i*220) };
+['hug','hug2'].forEach(h=>$(h).onclick=()=>{ const r=$(h).getBoundingClientRect(); burst(r.x+r.width/2,r.y+r.height/2,24) });
+$('yes').onclick=()=>{ $('ans').hidden=true; $('plan').hidden=false; $('q').textContent=D.answer; for(let i=0;i<4;i++)setTimeout(()=>burst(innerWidth*(.2+.2*i),innerHeight*.35,40),i*220) };
+// The No button runs away from the cursor or finger to a free place on the screen, so it can never be chosen.
+const no=$('no'); let noX=0, noY=0;
+function runAway(px,py){
+  const r=no.getBoundingClientRect(), gap=14, keep=['yes','q','back'].map(i=>$(i).getBoundingClientRect());
+  let best=null, far=-1;
+  for(let i=0;i<60;i++){
+    const x=gap+Math.random()*(innerWidth-r.width-gap*2), y=gap+Math.random()*(innerHeight-r.height-gap*2);
+    if(keep.some(k=>x<k.right+gap&&x+r.width>k.left-gap&&y<k.bottom+gap&&y+r.height>k.top-gap)) continue;
+    const d=Math.hypot(x+r.width/2-px,y+r.height/2-py), score=d>200?1e4-Math.hypot(x-r.left,y-r.top):d; // a short run, but well away from the cursor
+    if(score>far){ far=score; best=[x,y] }
+  }
+  if(!best) return;
+  const m=new DOMMatrix(getComputedStyle(no).transform); // where it is now, even in the middle of a run
+  noX=m.e+best[0]-r.left; noY=m.f+best[1]-r.top; no.style.transform=`translate(${noX}px,${noY}px)`;
+}
+$('date').addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'||$('ticket').hidden||$('ans').hidden) return;
+  const r=no.getBoundingClientRect(), dx=Math.max(r.left-e.clientX,0,e.clientX-r.right), dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom);
+  if(Math.hypot(dx,dy)<60) runAway(e.clientX,e.clientY);
+});
+no.onpointerdown=e=>{ e.preventDefault(); runAway(e.clientX,e.clientY) };
+no.onclick=e=>{ if(!e.detail){ const r=no.getBoundingClientRect(); runAway(r.x,r.y) } }; // keyboard
+addEventListener('resize',()=>no.style.transform='');
 
 /* ---------- put the words on the page ---------- */
 function fill(){
